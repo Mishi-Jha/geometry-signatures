@@ -1,0 +1,59 @@
+# Default experiment: Qwen2.5-1.5B (base) on a 2000-question MMLU subset.
+run_name: qwen2.5-1.5b_mmlu
+seed: 1234
+
+paths:
+  data_dir: data          # large artefacts (activations) - git-ignored
+  results_dir: results    # CSV / JSON / figures - committed
+
+dataset:
+  name: mmlu
+  hf_path: cais/mmlu
+  hf_config: all
+  split: test
+  n_samples: 2000
+  n_choices: 4
+  max_prompt_tokens: 512  # skip very long prompts to bound CPU cost (documented bias)
+  deduplicate: true
+  # Zero-shot MMLU-style prompt. Must end exactly where the answer letter is expected.
+  prompt_template: |-
+    The following is a multiple choice question about {subject}.
+
+    {question}
+    {options}
+    Answer:
+
+model:
+  name: Qwen/Qwen2.5-1.5B
+  dtype: float32          # float32 on CPU; activations are stored as float32
+  device: cpu
+  num_threads: null       # null = torch default
+  # Answer tokens scored at the last prompt position (leading space: follows "Answer:")
+  answer_tokens: [" A", " B", " C", " D"]
+
+extraction:
+  # residual: output of each decoder block (residual stream after attention + MLP)
+  # mlp:      output of each block's MLP sub-module (before it is added to the residual)
+  sites: [residual, mlp]
+  token_position: last    # last prompt token (the position that predicts the answer)
+
+id:
+  estimators: [gride, twonn, mle]
+  twonn:
+    discard_fraction: 0.1   # discard largest mu ratios before the linear fit (Facco et al. 2017)
+  mle:
+    k: 20                   # neighbours (Levina & Bickel 2005, MacKay-Ghahramani averaging)
+  gride:
+    n1: 4                   # reference scale: ratio of the 2*n1-th to the n1-th neighbour
+    scales: [1, 2, 4, 8, 16, 32]   # for the scale-dependence check
+    d_max: 200
+
+analysis:
+  n_per_group: null       # null = 0.9 * min(n_correct, n_incorrect), capped below
+  max_per_group: 500
+  n_repeats: 50           # repeated subsampling (without replacement) per group
+  n_permutations: 500     # label-shuffle null for correct-vs-incorrect differences
+  alpha: 0.05             # FDR (Benjamini-Hochberg) level across layers
+  min_group_size: 60      # below this a group/subset is reported as insufficient, not estimated
+  confidence_bins: 3      # quantile bins for the confidence analysis
+  subsets: category       # RQ4 subsets: MMLU super-categories

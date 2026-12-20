@@ -1,0 +1,16 @@
+# Fast end-to-end check of the whole pipeline (a few minutes on CPU). Not for conclusions.
+base: default.yaml
+run_name: smoke
+dataset:
+  n_samples: 120
+  max_prompt_tokens: 256
+analysis:
+  n_repeats: 5
+  n_permutations: 20
+  min_group_size: 20
+id:
+  mle:
+    k: 10
+  gride:
+    n1: 2
+    scales: [1, 2, 4]
