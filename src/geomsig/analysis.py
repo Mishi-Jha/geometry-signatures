@@ -110,6 +110,19 @@ def build_comparisons(pred: pd.DataFrame, cfg: dict) -> list[Comparison]:
     for h in (0, 1):
         sel = idx[half == h]
         comps.append(Comparison(f"half={h + 1}", corr[sel], sel, ci))
+    # Subject-level controls (appended last so earlier comparisons keep their random streams).
+    # Subjects differ strongly in accuracy and in how templated their questions are, so subject
+    # composition can drive group differences in geometry; matching on the 4 coarse categories
+    # does not remove this.
+    if "subject" in pred:
+        subj = pred["subject"].to_numpy()
+        comps.append(Comparison("subject_matched", corr, idx, ci, strata=subj))
+        hl = conf_lab != names[len(names) // 2] if kb == 3 else np.isin(conf_lab, [names[0], names[-1]])
+        comps.append(Comparison("confidence_bins_subject_matched", conf_lab[hl], idx[hl], (names[-1], names[0]),
+                                strata=subj[hl]))
+        for s in an.get("sensitivity_exclude_subjects", []) or []:
+            sel = idx[subj != s]
+            comps.append(Comparison(f"excl={s}", corr[sel], sel, ci))
     return [finalize(c, an, k_needed) for c in comps]
 
 

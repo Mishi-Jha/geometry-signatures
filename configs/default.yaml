@@ -60,3 +60,6 @@ analysis:
   confidence_bins: 3      # quantile bins for the confidence analysis
   matching_bins: 5        # quantile bins for confidence- and length-matched comparisons
   n_jobs: 12              # parallel (site, layer) jobs; ~150 MB RAM each
+  # Sensitivity analysis: repeat correct vs incorrect without these subjects. moral_scenarios
+  # questions share one long template; Qwen2.5-0.5B answers "A" to all of them (see REPORT).
+  sensitivity_exclude_subjects: [moral_scenarios]

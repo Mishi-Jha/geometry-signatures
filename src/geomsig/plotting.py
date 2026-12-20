@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-BLUE, ORANGE, AQUA, VIOLET = "#257de0", "#f47230", "#00b894", "#6a4ce2"
+BLUE, ORANGE, AQUA, VIOLET, GREEN = "#257de0", "#f47230", "#00b894", "#6a4ce2", "#008a17"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 SEQ_BLUE = ["#a9cdf5", "#5a9fea", "#1659a8"]  # light -> dark, for ordered bins
 GROUP_COLORS = {"correct": BLUE, "incorrect": ORANGE, "all": INK2}
@@ -169,7 +169,8 @@ def plot_confidence(summary, diff, pred, path, est="gride", sites=("residual", "
         a.legend(loc="best")
         a2 = fig.add_subplot(gs[1, k + 1], sharex=a)
         styles = [("correct_vs_incorrect", INK, "-", "unmatched"), ("confidence_matched", BLUE, "-", "confidence-matched"),
-                  ("category_matched", AQUA, "--", "category-matched"), ("length_matched", VIOLET, ":", "length-matched")]
+                  ("category_matched", AQUA, "--", "category-matched"), ("length_matched", VIOLET, ":", "length-matched"),
+                  ("subject_matched", GREEN, "-.", "subject-matched")]
         a2.axhline(0, color=INK2, lw=0.8)
         for comp, c, ls, lab in styles:
             d = diff[(diff.comparison == comp) & (diff.site == site) & (diff.estimator == est)].sort_values("layer")
@@ -229,8 +230,8 @@ def plot_variability(sub, scales, path, est="gride", site="residual"):
 
 def plot_subsets(diff, comparisons_df, path, est="gride", site="residual"):
     """Plot 8: small multiples of the correct-incorrect difference in each question subset."""
-    subs = [c for c in diff.comparison.unique() if c.startswith("category=") or c.startswith("half=")]
-    subs = sorted(subs, key=lambda c: (c.startswith("half="), c))
+    subs = [c for c in diff.comparison.unique() if c.split("=")[0] in ("category", "half", "excl")]
+    subs = sorted(subs, key=lambda c: (c.split("=")[0] != "category", c))
     insufficient = comparisons_df[(comparisons_df.status != "ok") & comparisons_df.comparison.str.contains("=")]
     n = len(subs) + 1
     ncol = 3

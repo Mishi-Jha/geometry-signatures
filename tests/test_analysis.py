@@ -85,13 +85,21 @@ def test_build_comparisons_from_predictions():
     n = 600
     pred = pd.DataFrame({"correct": rng.uniform(size=n) < 0.6, "confidence": rng.uniform(0.25, 1, n),
                          "category": rng.choice(["STEM", "humanities", "other", "social_sciences"], n),
-                         "n_prompt_tokens": rng.integers(50, 400, n)})
-    cfg = {"seed": 0, "id": ID_CFG, "analysis": {**AN_CFG, "confidence_bins": 3}}
+                         "n_prompt_tokens": rng.integers(50, 400, n),
+                         "subject": rng.choice(["s1", "s2", "s3"], n)})
+    cfg = {"seed": 0, "id": ID_CFG, "analysis": {**AN_CFG, "confidence_bins": 3,
+                                                 "sensitivity_exclude_subjects": ["s3"]}}
     comps = {c.name: c for c in build_comparisons(pred, cfg)}
     assert {"overall", "correct_vs_incorrect", "confidence_matched", "category_matched", "length_matched",
             "confidence_bins", "category=STEM", "half=1", "half=2"} <= set(comps)
     c = comps["correct_vs_incorrect"]
     assert c.groups == ["correct", "incorrect"] and c.m == min(200, int(0.9 * c.sizes["incorrect"]))
     assert comps["confidence_bins"].pair == ("high", "low")
+    assert comps["subject_matched"].strata is not None
+    hl = comps["confidence_bins_subject_matched"]
+    assert set(hl.labels) == {"high", "low"} and hl.pair == ("high", "low")
+    assert not np.isin(comps["excl=s3"].pool, np.flatnonzero(pred.subject == "s3")).any()
+    names = list(comps)
+    assert names.index("half=2") < names.index("subject_matched")  # appended last: earlier streams unchanged
     h1, h2 = comps["half=1"].pool, comps["half=2"].pool
     assert len(np.intersect1d(h1, h2)) == 0 and len(h1) + len(h2) == n
