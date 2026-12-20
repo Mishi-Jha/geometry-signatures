@@ -8,7 +8,7 @@ from transformers import AutoTokenizer
 
 from geomsig.config import save_config_snapshot
 from geomsig.data import items_to_frame, prepare_dataset
-from geomsig.utils import write_json
+from geomsig.utils import environment_info, write_json
 
 cfg, dirs, log = setup(__doc__)
 tok = AutoTokenizer.from_pretrained(cfg["model"]["name"])
@@ -22,5 +22,6 @@ frame = items_to_frame(items)
 frame.to_csv(dirs["results"] / "samples.csv", index=False)
 write_json(stats, dirs["results"] / "dataset_stats.json")
 save_config_snapshot(cfg, dirs["results"] / "config_used.yaml")
+write_json(environment_info(), dirs["results"] / "environment.json")
 log.info("category counts:\n%s", frame["category"].value_counts().to_string())
 log.info("example prompt:\n%s", items[0]["prompt"])

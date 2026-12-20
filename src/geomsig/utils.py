@@ -54,3 +54,26 @@ def _json_default(o: Any) -> Any:
     if isinstance(o, Path):
         return str(o)
     raise TypeError(f"not JSON serialisable: {type(o)}")
+
+
+def environment_info() -> dict[str, Any]:
+    """Versions, platform and git commit, saved with every run for reproducibility."""
+    import importlib
+    import platform
+    import subprocess
+
+    info: dict[str, Any] = {"python": platform.python_version(), "platform": platform.platform(),
+                            "processor": platform.processor(), "cpu_count": os.cpu_count()}
+    for mod in ("numpy", "scipy", "pandas", "torch", "transformers", "datasets", "sklearn", "matplotlib"):
+        try:
+            info[mod] = importlib.import_module(mod).__version__
+        except Exception:  # pragma: no cover - optional
+            info[mod] = None
+    try:
+        root = Path(__file__).resolve().parents[2]
+        info["git_commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        info["git_dirty"] = bool(subprocess.check_output(["git", "status", "--porcelain", "--", "src", "scripts", "configs"],
+                                                         cwd=root, text=True).strip())
+    except Exception:
+        info["git_commit"] = None
+    return info
