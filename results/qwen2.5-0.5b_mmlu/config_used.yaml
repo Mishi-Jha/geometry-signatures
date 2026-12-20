@@ -1,0 +1,66 @@
+run_name: qwen2.5-0.5b_mmlu
+seed: 1234
+paths:
+  data_dir: data
+  results_dir: results
+dataset:
+  name: mmlu
+  hf_path: cais/mmlu
+  hf_config: all
+  split: test
+  n_samples: 2000
+  n_choices: 4
+  max_prompt_tokens: 512
+  deduplicate: true
+  prompt_template: 'The following is a multiple choice question about {subject}.
+
+
+    {question}
+
+    {options}
+
+    Answer:'
+model:
+  name: Qwen/Qwen2.5-0.5B
+  dtype: float32
+  device: cpu
+  num_threads: 12
+  answer_tokens:
+  - ' A'
+  - ' B'
+  - ' C'
+  - ' D'
+extraction:
+  sites:
+  - residual
+  - mlp
+  token_position: last
+id:
+  estimators:
+  - gride
+  - twonn
+  - mle
+  twonn:
+    discard_fraction: 0.1
+  mle:
+    k: 20
+  gride:
+    n1: 4
+    scales:
+    - 1
+    - 2
+    - 4
+    - 8
+    - 16
+    - 32
+    d_max: 200
+analysis:
+  n_per_group: null
+  max_per_group: 500
+  n_repeats: 50
+  n_permutations: 1000
+  alpha: 0.05
+  min_group_size: 60
+  confidence_bins: 3
+  matching_bins: 5
+  n_jobs: 12

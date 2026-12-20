@@ -148,8 +148,7 @@ def plot_confidence(summary, diff, pred, path, est="gride", sites=("residual", "
     bins = np.linspace(0.25, 1, 26)
     for g, c in (("correct", BLUE), ("incorrect", ORANGE)):
         v = pred.loc[pred.correct == (g == "correct"), "confidence"]
-        ax.hist(v, bins=bins, color=c, alpha=0.55, label=f"{g} (n={len(v)}, mean={v.mean():.2f})",
-                edgecolor="white", linewidth=0.5)
+        ax.hist(v, bins=bins, color=c, histtype="step", linewidth=2, label=f"{g} (n={len(v)}, mean={v.mean():.2f})")
     ax.set_xlabel("confidence (max letter probability)")
     ax.set_ylabel("number of questions")
     ax.set_title("(a) Confidence by correctness")

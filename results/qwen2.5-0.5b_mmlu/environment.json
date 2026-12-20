@@ -1,0 +1,17 @@
+{
+  "python": "3.13.9",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "cpu_count": 18,
+  "numpy": "2.3.5",
+  "scipy": "1.16.3",
+  "pandas": "2.3.3",
+  "torch": "2.12.0+cpu",
+  "transformers": "5.12.1",
+  "datasets": "5.2.0",
+  "sklearn": "1.7.2",
+  "matplotlib": "3.10.6",
+  "git_commit": "8900c40658af978632d132ccbb648ca816c8d8f2",
+  "git_dirty": true,
+  "note": "captured after the run; code that produced the results = commit 8900c40 + plotting histogram style tweak"
+}

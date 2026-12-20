@@ -1,0 +1,7 @@
+{
+  "n_raw": 14042,
+  "n_duplicates_removed": 105,
+  "n_skipped_too_long": 17,
+  "n_skipped_wrong_n_choices": 0,
+  "n_selected": 2000
+}

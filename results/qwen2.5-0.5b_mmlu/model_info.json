@@ -1,0 +1,19 @@
+{
+  "model_class": "Qwen2ForCausalLM",
+  "n_layers": 24,
+  "hidden_size": 896,
+  "tie_word_embeddings": true,
+  "n_parameters": 494032768,
+  "decoder_layers": "model.layers",
+  "mlp_submodule": "model.layers[i].mlp",
+  "final_norm": "model.norm",
+  "layer_class": "Qwen2DecoderLayer",
+  "mlp_class": "Qwen2MLP",
+  "norm_class": "Qwen2RMSNorm",
+  "answer_token_ids": {
+    " A": 362,
+    " B": 425,
+    " C": 356,
+    " D": 422
+  }
+}
