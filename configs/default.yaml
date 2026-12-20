@@ -27,7 +27,7 @@ model:
   name: Qwen/Qwen2.5-1.5B
   dtype: float32          # float32 on CPU; activations are stored as float32
   device: cpu
-  num_threads: null       # null = torch default
+  num_threads: 12         # fastest on the 18-core dev machine; null = torch default
   # Answer tokens scored at the last prompt position (leading space: follows "Answer:")
   answer_tokens: [" A", " B", " C", " D"]
 
