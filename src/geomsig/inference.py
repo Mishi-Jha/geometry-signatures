@@ -25,7 +25,10 @@ def forward_last_token(model, tokenizer, prompt: str, device: str = "cpu") -> di
     Prompts are processed one at a time (no padding) so that position ids and attention are
     exactly those of a standalone prompt."""
     enc = tokenizer(prompt, return_tensors="pt").to(device)
-    out = model(**enc, use_cache=False)
+    try:  # only the last position's logits are needed: skip the vocabulary projection elsewhere
+        out = model(**enc, use_cache=False, logits_to_keep=1)
+    except TypeError:  # architectures without logits_to_keep
+        out = model(**enc, use_cache=False)
     return {"logits": out.logits[0, -1].float(), "n_tokens": int(enc["input_ids"].shape[1])}
 
 

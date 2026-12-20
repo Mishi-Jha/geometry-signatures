@@ -1,0 +1,7 @@
+# Larger model from the same family. Needs ~8 GB of free RAM in float32 (~3.5 s/question on an
+# 18-core CPU); on the 16 GB development machine it was paged out when other applications were
+# open, so it is not the default. The question subset is identical (same tokenizer, same seed).
+base: default.yaml
+run_name: qwen2.5-1.5b_mmlu
+model:
+  name: Qwen/Qwen2.5-1.5B
