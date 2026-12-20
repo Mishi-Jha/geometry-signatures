@@ -13,6 +13,7 @@ script is restarted with the same config.
 
 from _common import setup
 
+import hashlib
 import json
 import time
 
@@ -44,7 +45,14 @@ sites = cfg["extraction"]["sites"]
 
 state_path = dirs["data"] / "inference_state.npz"
 progress_path = dirs["data"] / "inference_progress.json"
-resume = progress_path.exists() and read_json(progress_path).get("N") == N
+# A checkpoint is reused only if it was produced by the same model on the same questions with
+# the same extraction settings; anything else starts from scratch.
+run_key = {"N": N, "model": cfg["model"]["name"], "dtype": cfg["model"].get("dtype", "float32"),
+           "sites": list(sites), "L": L, "D": D, "C": C,
+           "sample_ids_hash": hashlib.sha256("|".join(it["sample_id"] for it in items).encode()).hexdigest()}
+resume = progress_path.exists() and read_json(progress_path).get("run_key") == run_key
+if progress_path.exists() and not resume:
+    log.info("existing checkpoint does not match this run (model/questions/settings) - starting fresh")
 mode = "r+" if resume else "w+"
 acts = {s: open_memmap(dirs["data"] / f"activations_{s}.npy", mode=mode, dtype=np.float32, shape=(N, L, D))
         for s in sites}
@@ -65,7 +73,7 @@ def checkpoint(n_done: int) -> None:
     for a in acts.values():
         a.flush()
     np.savez(state_path, letter_logits=letter_logits, lens=lens, mass=mass, ntok=ntok)
-    write_json({"N": N, "n_done": n_done}, progress_path)
+    write_json({"run_key": run_key, "n_done": n_done}, progress_path)
 
 
 rec = ActivationRecorder(mods, sites)
