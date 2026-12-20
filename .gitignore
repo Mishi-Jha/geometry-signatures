@@ -37,3 +37,6 @@ Thumbs.db
 .idea/
 *.tmp
 *.swp
+
+# Smoke-test outputs (pipeline check only, not results)
+results/smoke/
