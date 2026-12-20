@@ -52,8 +52,9 @@ analysis:
   n_per_group: null       # null = 0.9 * min(n_correct, n_incorrect), capped below
   max_per_group: 500
   n_repeats: 50           # repeated subsampling (without replacement) per group
-  n_permutations: 500     # label-shuffle null for correct-vs-incorrect differences
+  n_permutations: 1000    # label-shuffle null; min two-sided p = 2/(P+1) ~ 0.002
   alpha: 0.05             # FDR (Benjamini-Hochberg) level across layers
   min_group_size: 60      # below this a group/subset is reported as insufficient, not estimated
   confidence_bins: 3      # quantile bins for the confidence analysis
-  subsets: category       # RQ4 subsets: MMLU super-categories
+  matching_bins: 5        # quantile bins for confidence- and length-matched comparisons
+  n_jobs: 12              # parallel (site, layer) jobs; ~150 MB RAM each

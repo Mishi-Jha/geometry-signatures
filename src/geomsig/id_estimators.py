@@ -64,6 +64,47 @@ def neighbor_distances(D: np.ndarray, k_max: int) -> np.ndarray:
     return np.sort(part, axis=1)
 
 
+class NeighborIndex:
+    """Fast within-subset k-NN distances from one precomputed distance matrix.
+
+    Each point's neighbours over the whole pool are sorted once. The k nearest neighbours of a
+    point *within a subset* are then the first k entries of its global neighbour list that belong
+    to the subset, found by scanning a prefix of the list. Rows whose prefix contains fewer than k
+    members fall back to an exact computation, so results are identical to
+    ``neighbor_distances(D[np.ix_(S, S)], k)``.
+    """
+
+    def __init__(self, D: np.ndarray, max_scan: int = 1024):
+        n = D.shape[0]
+        Dm = D.copy()
+        np.fill_diagonal(Dm, -1.0)  # self always sorts first, even with duplicate points
+        self.scan = min(n - 1, max_scan)
+        order = np.argsort(Dm, axis=1, kind="stable")[:, 1:self.scan + 1]
+        self.order = order.astype(np.int32)
+        self.sorted_d = np.take_along_axis(D, order, axis=1)
+        self.D, self.n = D, n
+
+    def subset(self, members: np.ndarray, k: int) -> np.ndarray:
+        members = np.asarray(members)
+        if k >= len(members):
+            raise ValueError(f"k={k} needs more than {len(members)} points")
+        in_g = np.zeros(self.n, dtype=bool)
+        in_g[members] = True
+        width = int(min(self.scan, np.ceil(3 * k * self.n / len(members)) + 32))
+        mask = in_g[self.order[members, :width]]
+        cs = np.cumsum(mask, axis=1)
+        enough = cs[:, -1] >= k
+        out = np.empty((len(members), k))
+        if enough.any():
+            sel = mask[enough] & (cs[enough] <= k)
+            out[enough] = self.sorted_d[members[enough], :width][sel].reshape(-1, k)
+        for i in np.flatnonzero(~enough):  # exact fallback
+            row = self.D[members[i], members]
+            row = np.delete(row, i)
+            out[i] = np.sort(np.partition(row, k - 1)[:k])
+        return out
+
+
 def twonn(nd: np.ndarray, discard_fraction: float = 0.1) -> IDResult:
     """TwoNN with the linear-fit variant of Facco et al.: regress -log(1 - F_emp(mu)) on log(mu)
     through the origin after discarding the largest ``discard_fraction`` of mu = r2/r1."""

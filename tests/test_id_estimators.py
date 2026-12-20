@@ -95,3 +95,16 @@ def test_estimate_all_and_required_neighbors():
     names = [r.estimator for r in res]
     assert names[:3] == ["gride", "twonn", "mle"] and "gride_n1=16" in names
     assert all(r.status == "ok" for r in res)
+
+
+def test_neighbor_index_matches_direct_subset_computation():
+    from geomsig.id_estimators import NeighborIndex
+
+    rng = np.random.default_rng(3)
+    X = _embedded_gaussian(d=8, n=900)
+    X = np.vstack([X, X[:5]])  # include duplicates
+    D = pairwise_distances(X)
+    index = NeighborIndex(D, max_scan=200)  # small scan forces the exact fallback for some rows
+    for size in (40, 150, 600, 905):
+        S = rng.choice(len(X), size=size, replace=False)
+        np.testing.assert_allclose(index.subset(S, 16), neighbor_distances(D[np.ix_(S, S)], 16), atol=1e-12)
