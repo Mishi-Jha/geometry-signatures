@@ -67,6 +67,11 @@ Choices worth knowing when reading the results:
   bands show how sensitive an estimate is to *which* points are used. They are **not**
   confidence intervals for a population difference. Significance statements rely only on the
   permutation tests.
+* **Null calibration (post-hoc check).** Random correct/incorrect labels (same group sizes) were
+  assigned to the real activations; 8 labelings × 5 layers × 3 estimators, 199 permutations
+  each. 0.8% of the 120 null p-values fell below 0.05 (expected 5%) and the mean p was 0.56. The
+  test does not produce spurious differences and is, if anything, slightly conservative, so a
+  small true effect could be missed.
 * **Permutation resolution.** With 1000 permutations the smallest two-sided p is ≈ 0.002. A
   difference confined to a single layer therefore cannot pass BH over 24 layers
   (threshold 0.05/24 ≈ 0.0021); effects spanning ≥ 2 layers can.
