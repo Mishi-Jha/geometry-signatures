@@ -1,6 +1,6 @@
 """Builds docs/research_brief.pdf - a short research brief for sharing (e.g. with a professor).
 
-    python docs/build_brief.py                       # no repository link
+    python docs/build_brief.py                       # links the default repository
     python docs/build_brief.py --repo-url https://github.com/<user>/<repo>
 
 All numbers are taken from results/qwen2.5-0.5b_mmlu/ (see REPORT.md for the full analysis).
@@ -24,7 +24,7 @@ RES = ROOT / "results" / "qwen2.5-0.5b_mmlu"
 FIG = RES / "figures"
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--repo-url", default=None)
+ap.add_argument("--repo-url", default="https://github.com/Mishi-Jha/geometry-signatures")
 ap.add_argument("--author", default="Mishi Jha")
 ap.add_argument("--out", default=str(ROOT / "docs" / "research_brief.pdf"))
 args = ap.parse_args()
