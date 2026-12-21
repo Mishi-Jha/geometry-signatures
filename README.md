@@ -10,7 +10,8 @@ multiple-choice questions. Here the representations are split by whether the mod
 was correct, and the two groups are compared layer by layer with balanced sampling,
 permutation tests and controls for confidence, subject category and prompt length.
 
-Results, interpretation and limitations are in **[REPORT.md](REPORT.md)**. This README covers
+Results, interpretation and limitations are in **[REPORT.md](REPORT.md)**. A 4-page summary for sharing is
+[docs/research_brief.pdf](docs/research_brief.pdf) (rebuild with `python docs/build_brief.py`). This README covers
 setup and reproduction.
 
 **Headline (details and caveats in the report):** for Qwen2.5-0.5B on 2000 MMLU questions,
